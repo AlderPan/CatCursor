@@ -26,7 +26,14 @@
 
 ## 下载和安装
 
-1. [下载猫猫光标 macOS 版](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-arm64.zip)。预编译版适用于运行 macOS 14 或更新版本的 Apple 芯片 Mac。
+支持 **Apple 芯片和 Intel 处理器的 Mac**，均需 **macOS 14 或更高版本**。打开屏幕左上角的苹果菜单，选择「关于本机」，按显示的芯片或处理器下载对应版本。
+
+| 「关于本机」显示 | 下载 |
+| --- | --- |
+| 芯片为 Apple M 系列 | [Apple 芯片版（arm64）](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-arm64.zip) |
+| 处理器为 Intel | [Intel 版（x86_64）](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-x86_64.zip) |
+
+1. 如果已经安装旧版，请先从菜单栏退出猫猫光标。
 2. 解压后把「猫猫光标.app」拖到「应用程序」，双击打开。
 3. 点击菜单栏猫咪图标切换动物，或打开「设置…」选择大小、调整动物不透明度（10% 到 100%）。红点和毛线球不受透明度影响。
 4. 默认使用「激光红点」。需要保留选字、缩放等系统指针形状时，可以选择「系统指针」或「系统指针和红点」。旧版勾选了「始终保留系统指针」的用户会沿用双指针显示。
@@ -76,12 +83,21 @@ Swift、AppKit 和 Core Graphics 负责界面、指针位置与原生绘制。Ja
 
 ```sh
 zsh build.sh
-open "dist/猫猫光标.app"
 ```
 
-构建脚本使用本机架构，在 `dist/` 中生成应用和压缩包，无需开发者证书。先退出正在运行的猫猫光标，再分别运行以下命令测试指针恢复和模拟拖拽帧率。测试结束后应用会自动退出。
+默认只在 `dist/` 中生成本机架构的 `CatCursor-macOS-<架构>.zip`，无需开发者证书。临时应用会在打包后清理，避免聚焦搜索出现重复结果。
+
+用 `CATCURSOR_ARCH` 指定目标架构即可交叉编译。以下命令分别生成 Intel 版和 Apple 芯片版，两个压缩包可以同时保留。
 
 ```sh
+CATCURSOR_ARCH=x86_64 zsh build.sh
+CATCURSOR_ARCH=arm64 zsh build.sh
+```
+
+本地调试时可加 `--keep-app`，额外保留可直接运行的应用。先退出正在运行的猫猫光标，再分别测试指针恢复和模拟拖拽帧率。测试结束后应用会自动退出。调试完成后可将 `dist/猫猫光标.app` 移到废纸篓。
+
+```sh
+zsh build.sh --keep-app
 "dist/猫猫光标.app/Contents/MacOS/CatCursor" --self-test
 "dist/猫猫光标.app/Contents/MacOS/CatCursor" --benchmark-drag
 ```
