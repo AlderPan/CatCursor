@@ -123,6 +123,11 @@ zsh build.sh --keep-app
 
 ## 更新日志
 
+### v1.4.2 · 跨屏与往返跟随修复
+
+- 修复指针在两点间反复移动时动物停在中间的问题，轻摇转圈和快速摇晃时也会继续跟随指针。
+- 修复跨屏时反复重置动画导致的闪烁和重影，拖动毛线球跨屏时保留动作进度。感谢 [@LoopRest](https://github.com/LoopRest) 在 [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27) 中反馈。
+
 ### v1.4.1 · 拖动时减少文字遮挡
 
 - 毛线球跟随动物的不透明度，红点亮度不变。感谢 [#26](https://github.com/SpaceX-Vision/CatCursor/issues/26) 的反馈。

@@ -123,6 +123,11 @@ zsh build.sh --keep-app
 
 ## Changelog
 
+### v1.4.2 · Tracking across displays and during direction changes
+
+- Fixed pets getting stuck halfway between two points during repeated back-and-forth movement. They now follow the pointer through both gentle and fast shake animations.
+- Fixed flicker and ghosting caused by resetting the animation at display boundaries. Yarn drags now continue across displays. Thanks to [@LoopRest](https://github.com/LoopRest) for reporting [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27).
+
 ### v1.4.1 · Clearer text selection
 
 - The yarn now matches your pet’s opacity while dragging. The red dot stays at full brightness. Thanks for the feedback in [#26](https://github.com/SpaceX-Vision/CatCursor/issues/26).

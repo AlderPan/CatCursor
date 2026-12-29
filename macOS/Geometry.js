@@ -75,7 +75,8 @@ function updatePet(now,dt,x,y,width,height,coat,size,action,dx,dy) {
     CatRig.coat = coat;
     CatClips.animal = CatRig.animal;
     const scale = size*CatRig.ANIMALS[CatRig.animal].scale;
-    if (!cat) cat = CatController.create({x,y,scale});
+    // Shake gestures change the pose, never the cursor's tracking target.
+    if (!cat) cat = CatController.create({x,y,scale,followPointer:true});
     cat.setScale(scale);
     cat.setBounds(width,height);
     if (x!==lastX || y!==lastY) {

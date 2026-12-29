@@ -39,6 +39,7 @@ extension App {
     }
     var t = 0.0
     do {
+      try testTracking()
       for pet in Pet.all {
         motion.reset()
         var didSleep = false
@@ -98,6 +99,43 @@ extension App {
     guard !paused && panel.isVisible else { exit(1) }
     print("pause/resume OK")
     testSleep()
+  }
+
+  func testTracking() throws {
+    // After repeated reversals the old shake detector held the cat at the midpoint.
+    for (radius, period) in [(220.0, 0.6), (70.0, 0.6), (240.0, 0.4)] {
+      motion.reset()
+      var left = Double.infinity, right = -Double.infinity
+      for i in 0..<120 {
+        let t = Double(i) / 60
+        let (pose, _) = try motion.next([
+          t * 1000, 1.0 / 60, 750 + radius * sin(2 * .pi * t / period), 400,
+          1800, 1000, "black", 0.78, "", 0, 0,
+        ])
+        if i >= 84 {
+          left = min(left, pose[1])
+          right = max(right, pose[1])
+        }
+      }
+      print("tracking radius", radius, "span", right - left)
+      guard right - left > radius / 2 else { exit(1) }
+    }
+
+    let primary = NSRect(x: 0, y: 0, width: 1920, height: 1080)
+    let secondary = NSRect(x: -1440, y: 180, width: 1440, height: 900)
+    let bounds = Self.desktopBounds([primary, secondary])
+    guard bounds == NSRect(x: -1440, y: 0, width: 3360, height: 1080) else { exit(1) }
+    motion.reset()
+    desktopFrame = bounds
+    // Keep the same yarn and pet when the mouse crosses x = 0 and releases.
+    for x in [-12, -5, 2, -2, 1] {
+      drawFrame(testPoint: NSPoint(x: x, y: 480), testLeft: true)
+      guard desktopFrame == bounds, abs(panel.frame.midX) < 120 else { exit(1) }
+    }
+    drawFrame(testPoint: NSPoint(x: -1, y: 480), testLeft: false)
+    guard ball.isVisible, !dragging, desktopFrame == bounds else { exit(1) }
+    desktopFrame = nil
+    print("display seam and yarn release OK")
   }
 
   func testSleep() {

@@ -156,7 +156,7 @@ final class App: NSObject, NSApplicationDelegate {
   var hidden = false, paused = false, sleeping = false, turning = false
   var dragging = false, blocked = false
   var pressOrigin: NSPoint?
-  var screen: NSRect?
+  var desktopFrame: NSRect?
   var monitors = [Any]()
   var clock: CADisplayLink?
   var sleepTimer: Timer?, sessionTimer: Timer?, updateTimer: Timer?
@@ -251,7 +251,7 @@ final class App: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidChangeScreenParameters(_ notification: Notification) {
-    screen = nil
+    desktopFrame = nil
     if !paused {
       wake()
       drawFrame()
@@ -369,7 +369,7 @@ final class App: NSObject, NSApplicationDelegate {
     clock?.isPaused = true
     sounds.stop()
     turning = false
-    screen = nil
+    desktopFrame = nil
     dragging = false
     pressOrigin = nil
     panel.orderOut(nil)
@@ -425,26 +425,30 @@ final class App: NSObject, NSApplicationDelegate {
     if !window.isVisible { window.orderFrontRegardless() }
   }
 
+  static func desktopBounds(_ displays: [NSRect]) -> NSRect {
+    displays.reduce(.null) { $0.union($1) }
+  }
+
   func drawFrame(
     _ action: String = "", _ dx: CGFloat = 0, _ dy: CGFloat = 0,
     testPoint: NSPoint? = nil, testLeft: Bool? = nil
   ) {
     guard !paused else { return }
     let p = testPoint ?? (testing ? NSPoint(x: 450, y: 400) : NSEvent.mouseLocation)
-    guard
-      let frame = NSScreen.screens.first(where: { $0.frame.contains(p) })?.frame ?? screen
-        ?? NSScreen.main?.frame
-    else { return }
-    let t = now
-    let dt = min(sleeping ? 0.15 : 0.05, max(0.001, t - lastFrame))
-    lastFrame = t
-    lastPosition = p
-    if screen != frame {
-      screen = frame
+    // Keep one coordinate space across seams, including displays left of or above the primary.
+    if desktopFrame == nil {
+      let bounds = Self.desktopBounds(NSScreen.screens.map { $0.frame })
+      guard !bounds.isEmpty else { return }
+      desktopFrame = bounds
       motion.reset()
       sounds.stop()
       turning = false
     }
+    guard let frame = desktopFrame else { return }
+    let t = now
+    let dt = min(sleeping ? 0.15 : 0.05, max(0.001, t - lastFrame))
+    lastFrame = t
+    lastPosition = p
     let wasDragging = dragging
     if testLeft ?? (!testing && NSEvent.pressedMouseButtons & 1 != 0) {
       if let start = pressOrigin {
