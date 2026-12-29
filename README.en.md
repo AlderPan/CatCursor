@@ -14,6 +14,20 @@
 
 Move the mouse and your cat will chase the red dot. Stop and it will sit down, curl up, and fall asleep. **The center of the dot marks where you click**, even while the cat is catching up.
 
+## Contents
+
+- [Follow me on Douyin](#follow-me-on-douyin)
+- [Community discussion](#community-discussion)
+- [Download and install](#download-and-install)
+  - [If Apple cannot verify CatCursor on first launch](#if-apple-cannot-verify-catcursor-on-first-launch)
+  - [Install and configure](#install-and-configure)
+- [Windows community projects](#windows-community-projects)
+- [Remote desktop compatibility](#remote-desktop-compatibility)
+- [Play with your pet](#play-with-your-pet)
+- [How it works](#how-it-works)
+- [Build from source](#build-from-source)
+- [Changelog](#changelog)
+
 ## Follow me on Douyin
 
 <a href="Assets/douyin.jpg"><img src="Assets/douyin.jpg" width="180" alt="Scan to follow @F-16C Viper on Douyin"></a>
