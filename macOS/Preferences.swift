@@ -138,7 +138,7 @@ struct Preferences: View {
             Text(localized("中", "Medium")).tag(0.78)
             Text(localized("大", "Large")).tag(1.16)
           }.pickerStyle(.segmented)
-          LabeledContent(localized("动物不透明度", "Animal Opacity")) {
+          LabeledContent(localized("动物和毛线球不透明度", "Pet and Yarn Opacity")) {
             Slider(value: $opacity, in: 0.1...1).frame(width: 162)
             Text(opacity, format: .percent.precision(.fractionLength(0))).monospacedDigit().frame(
               width: 52)

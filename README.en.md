@@ -50,7 +50,7 @@ Stop if the hashes differ or macOS says the app is damaged or will harm your com
 1. Quit any previous version from the menu bar.
 2. Unzip the download, drag **猫猫光标.app** to Applications, and open it.
 3. **Switch to English** by clicking the cat in the menu bar, opening **设置…** (Settings), and choosing **English** under **语言 / Language**. The default is Simplified Chinese. Your choice is saved.
-4. Pick a pet from the menu. In Settings, choose a size or adjust opacity from 10% to 100%. The dot and yarn stay fully visible.
+4. Pick a pet from the menu and choose a size in Settings. If the yarn obscures text while you drag to select it, lower **Pet and Yarn Opacity** (10% to 100%). The red dot stays at full brightness.
 5. **Laser Dot** is the default. Choose **System Pointer** or **System Pointer and Laser Dot** to keep the text and resize cursors. Users who previously kept the system pointer will see both.
 6. Animation runs at up to 120 FPS, or 60 FPS in Low Power Mode. A sleeping pet runs at 10 FPS in either mode. Moving the mouse immediately restores the active limit.
 7. **Open at Login** is off by default. macOS may ask you to approve it in System Settings. CatCursor has no Dock icon. If you hide the menu bar icon, reopen the app to access settings, pause, or quit.
@@ -122,6 +122,10 @@ zsh build.sh --keep-app
 ```
 
 ## Changelog
+
+### v1.4.1 · Clearer text selection
+
+- The yarn now matches your pet’s opacity while dragging. The red dot stays at full brightness. Thanks for the feedback in [#26](https://github.com/SpaceX-Vision/CatCursor/issues/26).
 
 ### v1.4.0 · Language and update notifications
 

@@ -5,6 +5,8 @@ import SwiftUI
 extension App {
   func selfTest() {
     clock?.isPaused = true
+    guard ball.alphaValue == panel.alphaValue, dot.alphaValue == 1 else { exit(1) }
+    print("pet and yarn opacity", panel.alphaValue)
     guard updateTimer == nil, !checkingUpdate else { exit(1) }
     let next = Release(tag_name: "v1.10.0", draft: false, prerelease: false)
     guard

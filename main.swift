@@ -341,6 +341,7 @@ final class App: NSObject, NSApplicationDelegate {
   func apply() {
     status.isVisible = defaults.bool(forKey: "showIcon")
     panel.alphaValue = min(1, max(0.1, defaults.double(forKey: "opacity")))
+    ball.alphaValue = panel.alphaValue
     if !soundEnabled { sounds.stop() }
     configureRate()
     if !paused {
