@@ -141,10 +141,9 @@ final class App: NSObject, NSApplicationDelegate {
   let defaults = UserDefaults.standard
   let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
   let dot = overlay(NSRect(x: 0, y: 0, width: 24, height: 24), level: 0)
-  let panel = overlay(NSRect(x: 0, y: 0, width: 300, height: 300), level: -2)
-  let ball = overlay(NSRect(x: 0, y: 0, width: 300, height: 300), level: -1)
-  let body = Drawing(frame: NSRect(x: 0, y: 0, width: 300, height: 300))
-  let wool = Drawing(frame: NSRect(x: 0, y: 0, width: 300, height: 300))
+  var overlays = [DisplayOverlay]()
+  var activeDisplay = 0
+  var panel: NSPanel { overlays[activeDisplay].panel }
   let motion = Motion()
   let volume = OutputVolume()
   let sounds = PetSounds()
@@ -191,14 +190,10 @@ final class App: NSObject, NSApplicationDelegate {
     ])
     updateLanguage()
     dot.contentView = Laser(frame: dot.contentView!.bounds)
-    panel.contentView = body
-    ball.contentView = wool
     remote.checkUU()
-    for window in [panel, dot] {
-      NotificationCenter.default.addObserver(
-        self, selector: #selector(visibilityChanged),
-        name: NSWindow.didChangeOcclusionStateNotification, object: window)
-    }
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(visibilityChanged),
+      name: NSWindow.didChangeOcclusionStateNotification, object: dot)
     // A separate guard runs even when the display link is asleep or suppressed.
     sessionTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
       self?.guardSession()
@@ -228,8 +223,6 @@ final class App: NSObject, NSApplicationDelegate {
       self.drawFrame(up ? "up" : "down")
     }
     volume.start()
-    clock = panel.displayLink(target: self, selector: #selector(refresh(_:)))
-    clock?.add(to: .main, forMode: .common)
     apply()
     if !testing { scheduleUpdates() }
     if !status.isVisible && !testing && !openedAtLogin { openSettings() }
@@ -251,7 +244,7 @@ final class App: NSObject, NSApplicationDelegate {
   }
 
   func applicationDidChangeScreenParameters(_ notification: Notification) {
-    desktopFrame = nil
+    clearDisplays()
     if !paused {
       wake()
       drawFrame()
@@ -290,7 +283,7 @@ final class App: NSObject, NSApplicationDelegate {
   // During a drag the animal is the replacement. Never wait for a new frame
   // to give the pointer back when WindowServer suppresses our windows.
   @objc func visibilityChanged() {
-    guard !paused else {
+    guard !paused, !overlays.isEmpty else {
       releaseCursor()
       return
     }
@@ -340,8 +333,7 @@ final class App: NSObject, NSApplicationDelegate {
 
   func apply() {
     status.isVisible = defaults.bool(forKey: "showIcon")
-    panel.alphaValue = min(1, max(0.1, defaults.double(forKey: "opacity")))
-    ball.alphaValue = panel.alphaValue
+    applyOpacity()
     if !soundEnabled { sounds.stop() }
     configureRate()
     if !paused {
@@ -369,12 +361,10 @@ final class App: NSObject, NSApplicationDelegate {
     clock?.isPaused = true
     sounds.stop()
     turning = false
-    desktopFrame = nil
     dragging = false
     pressOrigin = nil
-    panel.orderOut(nil)
+    overlays.forEach { $0.hide() }
     dot.orderOut(nil)
-    ball.orderOut(nil)
     motion.reset()
   }
 
@@ -413,16 +403,64 @@ final class App: NSObject, NSApplicationDelegate {
   func moveDot(_ p: NSPoint) {
     dot.setFrameOrigin(NSPoint(x: p.x - 12, y: p.y - 12))
   }
-  func show(_ commands: [Double], in view: Drawing, on window: NSPanel, screen: NSRect) {
-    guard commands.count > 5 else {
-      if window.isVisible { window.orderOut(nil) }
+  func applyOpacity() {
+    let opacity = min(1, max(0.1, defaults.double(forKey: "opacity")))
+    for layer in overlays {
+      layer.panel.alphaValue = opacity
+      layer.ball.alphaValue = opacity
+    }
+  }
+
+  func clearDisplays() {
+    clock?.invalidate()
+    clock = nil
+    desktopFrame = nil
+    for layer in overlays {
+      NotificationCenter.default.removeObserver(
+        self, name: NSWindow.didChangeOcclusionStateNotification, object: layer.panel)
+      layer.hide()
+    }
+    overlays.removeAll()
+    activeDisplay = 0
+    releaseCursor()
+  }
+
+  func configureDisplays() {
+    for display in NSScreen.screens where !overlays.contains(where: { $0.frame == display.frame }) {
+      let layer = DisplayOverlay(frame: display.frame, display: display)
+      overlays.append(layer)
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(visibilityChanged),
+        name: NSWindow.didChangeOcclusionStateNotification, object: layer.panel)
+    }
+    guard !overlays.isEmpty else { return }
+    desktopFrame = Self.desktopBounds(overlays.map { $0.frame })
+    applyOpacity()
+    motion.reset()
+    sounds.stop()
+    turning = false
+  }
+
+  func selectDisplay(at point: NSPoint) {
+    let index = overlays.firstIndex { $0.frame.contains(point) } ?? activeDisplay
+    guard clock == nil || index != activeDisplay else { return }
+    let previous = overlays[activeDisplay]
+    activeDisplay = index
+    if clock != nil,
+      previous.display.maximumFramesPerSecond == overlays[index].display.maximumFramesPerSecond
+    {
       return
     }
-    let point = NSPoint(x: screen.minX + commands[1] - 150, y: screen.maxY - commands[2] - 110)
-    if point != window.frame.origin { window.setFrameOrigin(point) }
-    view.commands = commands
-    view.needsDisplay = true
-    if !window.isVisible { window.orderFrontRegardless() }
+    clock?.invalidate()
+    // A window-based link stops when its slice is ordered out during a crossing.
+    if overlays.count == 1 {
+      clock = panel.displayLink(target: self, selector: #selector(refresh(_:)))
+    } else {
+      clock = overlays[index].display.displayLink(
+        target: self, selector: #selector(refresh(_:)))
+    }
+    configureRate()
+    clock?.add(to: .main, forMode: .common)
   }
 
   static func desktopBounds(_ displays: [NSRect]) -> NSRect {
@@ -436,15 +474,9 @@ final class App: NSObject, NSApplicationDelegate {
     guard !paused else { return }
     let p = testPoint ?? (testing ? NSPoint(x: 450, y: 400) : NSEvent.mouseLocation)
     // Keep one coordinate space across seams, including displays left of or above the primary.
-    if desktopFrame == nil {
-      let bounds = Self.desktopBounds(NSScreen.screens.map { $0.frame })
-      guard !bounds.isEmpty else { return }
-      desktopFrame = bounds
-      motion.reset()
-      sounds.stop()
-      turning = false
-    }
+    if desktopFrame == nil { configureDisplays() }
     guard let frame = desktopFrame else { return }
+    selectDisplay(at: p)
     let t = now
     let dt = min(sleeping ? 0.15 : 0.05, max(0.001, t - lastFrame))
     lastFrame = t
@@ -473,8 +505,10 @@ final class App: NSObject, NSApplicationDelegate {
         t * 1000, dt, p.x - frame.minX, frame.maxY - p.y, frame.width, frame.height,
         animal.key, defaults.double(forKey: "scale"), command, dx, dy,
       ])
-      show(a, in: body, on: panel, screen: frame)
-      show(b, in: wool, on: ball, screen: frame)
+      for layer in overlays {
+        layer.show(a, in: layer.body, on: layer.panel, desktop: frame)
+        layer.show(b, in: layer.wool, on: layer.ball, desktop: frame)
+      }
       visibilityChanged()
       if turning != (a[4] == 1) {
         turning = a[4] == 1

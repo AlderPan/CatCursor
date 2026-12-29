@@ -5,6 +5,8 @@ import SwiftUI
 extension App {
   func selfTest() {
     clock?.isPaused = true
+    guard let layer = overlays.first else { exit(1) }
+    let ball = layer.ball, body = Drawing(), wool = Drawing()
     guard ball.alphaValue == panel.alphaValue, dot.alphaValue == 1 else { exit(1) }
     print("pet and yarn opacity", panel.alphaValue)
     guard updateTimer == nil, !checkingUpdate else { exit(1) }
@@ -121,20 +123,45 @@ extension App {
       guard right - left > radius / 2 else { exit(1) }
     }
 
-    let primary = NSRect(x: 0, y: 0, width: 1920, height: 1080)
-    let secondary = NSRect(x: -1440, y: 180, width: 1440, height: 900)
+    // Simulate two displays on the test host, with the external display on the left.
+    let primary = NSRect(x: 0, y: 0, width: 1440, height: 900)
+    let secondary = NSRect(x: -1920, y: -180, width: 1920, height: 1080)
     let bounds = Self.desktopBounds([primary, secondary])
-    guard bounds == NSRect(x: -1440, y: 0, width: 3360, height: 1080) else { exit(1) }
+    guard bounds == NSRect(x: -1920, y: -180, width: 3360, height: 1080),
+      let display = NSScreen.main else { exit(1) }
+    clearDisplays()
+    overlays = [primary, secondary].map { DisplayOverlay(frame: $0, display: display) }
     motion.reset()
     desktopFrame = bounds
-    // Keep the same yarn and pet when the mouse crosses x = 0 and releases.
     for x in [-12, -5, 2, -2, 1] {
       drawFrame(testPoint: NSPoint(x: x, y: 480), testLeft: true)
-      guard desktopFrame == bounds, abs(panel.frame.midX) < 120 else { exit(1) }
+      guard desktopFrame == bounds, activeDisplay == (x < 0 ? 1 : 0) else { exit(1) }
+      for layer in overlays {
+        let view = layer.body, rect = layer.panel.frame
+        guard layer.frame.contains(rect), layer.frame.contains(layer.ball.frame),
+          layer.panel.isVisible, rect.minX + view.offset.x + 150 == bounds.minX + view.commands[1],
+          rect.maxY - view.offset.y - 190 == bounds.maxY - view.commands[2]
+        else { exit(1) }
+      }
     }
     drawFrame(testPoint: NSPoint(x: -1, y: 480), testLeft: false)
-    guard ball.isVisible, !dragging, desktopFrame == bounds else { exit(1) }
-    desktopFrame = nil
+    guard overlays.allSatisfy({ $0.ball.isVisible }), !dragging, desktopFrame == bounds
+    else { exit(1) }
+    // Moving fully onto one display must hide the old slice, then reuse it on return.
+    var pose = overlays[activeDisplay].body.commands
+    for x in [-350.0, 350.0, 0.0] {
+      pose[1] = x - bounds.minX
+      for layer in overlays {
+        layer.show(pose, in: layer.body, on: layer.panel, desktop: bounds)
+        guard layer.panel.isVisible == (x == 0 || layer.frame.contains(NSPoint(x: x, y: 480))),
+          layer.frame.contains(layer.panel.frame) else { exit(1) }
+      }
+    }
+    let previous = overlays
+    clearDisplays()
+    guard previous.allSatisfy({ !$0.panel.isVisible && !$0.ball.isVisible }), clock == nil
+    else { exit(1) }
+    configureDisplays()
     print("display seam and yarn release OK")
   }
 

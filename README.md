@@ -123,10 +123,15 @@ zsh build.sh --keep-app
 
 ## 更新日志
 
+### v1.4.3 · 修复双屏交界处的闪烁和重影
+
+- 修复鼠标在内置屏和外接屏交界处移动或停留时，副屏偶尔闪出第二只猫的问题。猫和毛线球使用同一套桌面坐标，每块屏幕只绘制落在自己范围内的部分。
+- 感谢 [@LoopRest](https://github.com/LoopRest) 提供复现视频并[确认外接屏放在上下左右四个方向均正常](https://github.com/SpaceX-Vision/CatCursor/issues/27#issuecomment-8179770242)。
+
 ### v1.4.2 · 跨屏与往返跟随修复
 
 - 修复指针在两点间反复移动时动物停在中间的问题，轻摇转圈和快速摇晃时也会继续跟随指针。
-- 修复跨屏时反复重置动画导致的闪烁和重影，拖动毛线球跨屏时保留动作进度。感谢 [@LoopRest](https://github.com/LoopRest) 在 [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27) 中反馈。
+- 跨屏时不再重置动画，拖动毛线球跨屏时保留动作进度。感谢 [@LoopRest](https://github.com/LoopRest) 在 [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27) 中反馈。
 
 ### v1.4.1 · 拖动时减少文字遮挡
 

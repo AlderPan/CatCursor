@@ -53,7 +53,64 @@ final class Motion {
   }
 }
 
+// A window spanning a Retina and a non-Retina screen can briefly show a
+// second copy of its backing store. Keep each backing store on one display.
+final class DisplayOverlay {
+  let display: NSScreen
+  let frame: NSRect
+  let panel: NSPanel
+  let ball: NSPanel
+  let body: Drawing
+  let wool: Drawing
+
+  init(frame: NSRect, display: NSScreen) {
+    self.display = display
+    self.frame = frame
+    let size = NSSize(width: min(300, frame.width), height: min(300, frame.height))
+    let rect = NSRect(origin: frame.origin, size: size)
+    panel = overlay(rect, level: -2)
+    ball = overlay(rect, level: -1)
+    body = Drawing(frame: NSRect(origin: .zero, size: size))
+    wool = Drawing(frame: NSRect(origin: .zero, size: size))
+    panel.contentView = body
+    ball.contentView = wool
+  }
+
+  func hide() {
+    panel.orderOut(nil)
+    ball.orderOut(nil)
+  }
+
+  func show(_ commands: [Double], in view: Drawing, on window: NSPanel, desktop: NSRect) {
+    guard commands.count > 5 else {
+      if window.isVisible { window.orderOut(nil) }
+      return
+    }
+    let canvas = NSRect(x: desktop.minX + commands[1] - 150,
+                        y: desktop.maxY - commands[2] - 110, width: 300, height: 300)
+    guard frame.intersects(canvas) else {
+      if window.isVisible { window.orderOut(nil) }
+      return
+    }
+    // Keep the window size stable. Shift the flipped drawing inside it at an edge.
+    let current = window.frame
+    let origin = NSPoint(
+      x: max(frame.minX, min(canvas.minX, frame.maxX - current.width)),
+      y: max(frame.minY, min(canvas.minY, frame.maxY - current.height)))
+    if origin != current.origin { window.setFrameOrigin(origin) }
+    view.offset = NSPoint(x: canvas.minX - origin.x, y: origin.y + current.height - canvas.maxY)
+    view.commands = commands
+    view.needsDisplay = true
+    if !window.isVisible {
+      // Replace the previous crossing's pixels before making this slice visible.
+      view.displayIfNeeded()
+      window.orderFrontRegardless()
+    }
+  }
+}
+
 final class Drawing: NSView {
+  var offset = NSPoint.zero
   var commands = [Double]()
   override var isFlipped: Bool { true }
   override func draw(_ dirtyRect: NSRect) {
@@ -66,6 +123,8 @@ final class Drawing: NSView {
   func render(_ g: CGContext) {
     g.saveGState()
     defer { g.restoreGState() }
+    g.translateBy(x: offset.x, y: offset.y)
+    g.clip(to: CGRect(x: 0, y: 0, width: 300, height: 300))
     g.setLineCap(.round)
     g.setLineJoin(.round)
     var path = CGMutablePath()

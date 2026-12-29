@@ -123,10 +123,15 @@ zsh build.sh --keep-app
 
 ## Changelog
 
+### v1.4.3 · Fixed flicker and duplicate pets at display edges
+
+- Fixed a second pet briefly appearing on an external display when the pointer moved along or rested near the screen boundary. Each display now draws only its portion of the pet and yarn, using shared desktop coordinates.
+- Thanks to [@LoopRest](https://github.com/LoopRest) for the video and for [verifying the fix with the external display above, below, to the left and to the right of the built-in display](https://github.com/SpaceX-Vision/CatCursor/issues/27#issuecomment-8179770242).
+
 ### v1.4.2 · Tracking across displays and during direction changes
 
 - Fixed pets getting stuck halfway between two points during repeated back-and-forth movement. They now follow the pointer through both gentle and fast shake animations.
-- Fixed flicker and ghosting caused by resetting the animation at display boundaries. Yarn drags now continue across displays. Thanks to [@LoopRest](https://github.com/LoopRest) for reporting [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27).
+- The animation no longer resets at display boundaries. Yarn drags now continue across displays. Thanks to [@LoopRest](https://github.com/LoopRest) for reporting [#27](https://github.com/SpaceX-Vision/CatCursor/issues/27).
 
 ### v1.4.1 · Clearer text selection
 
