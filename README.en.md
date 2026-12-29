@@ -73,10 +73,10 @@ Stop if the hashes differ or macOS says the app is damaged or will harm your com
 
 ## Windows community projects
 
-| Author | Repository | Features |
-| --- | --- | --- |
-| [@libook](https://github.com/libook) | [CatCursor-Windows](https://github.com/libook/CatCursor-Windows) | Windows 10 version 2004 or later and Windows 11 (x64). Six animated skins, adaptive pointer shapes, two-finger scrolling to roll, and automatic sleep. |
-| [@ICLiuLi](https://github.com/ICLiuLi) | [Meowse · CatCursor](https://github.com/ICLiuLi/CatCursor4Win) | Windows 10 version 2004 or later and Windows 11 (x64). Standard mode runs at up to 60 FPS and slows down at rest. High-performance mode supports up to 120 FPS. The base edition includes black and orange cats. The full edition adds three breeds with distinct resting animations. |
+| Author | Repository | Features | Preview |
+| --- | --- | --- | :---: |
+| [@libook](https://github.com/libook) | [CatCursor-Windows](https://github.com/libook/CatCursor-Windows) | Windows 10 version 2004 or later and Windows 11 (x64). Six animated skins, adaptive pointer shapes, two-finger scrolling to roll, and automatic sleep. | — |
+| [@ICLiuLi](https://github.com/ICLiuLi) | [Meowse · CatCursor](https://github.com/ICLiuLi/CatCursor4Win) | Windows 10 version 2004 or later and Windows 11 (x64). Standard mode runs at up to 60 FPS and slows down at rest. High-performance mode supports up to 120 FPS. The base edition includes black and orange cats. The full edition adds three breeds with distinct resting animations. | [<img src="Assets/windows-projects/meowse-cats.png" width="240" alt="Five cats in the full edition of Meowse">](Assets/windows-projects/meowse-cats.png) |
 
 This repository maintains and distributes the macOS app. Windows developers are welcome to [submit a README pull request](https://github.com/SpaceX-Vision/CatCursor/edit/main/README.md) to share their own projects.
 
