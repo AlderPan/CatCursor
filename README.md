@@ -35,6 +35,18 @@
 | 芯片为 Apple M 系列 | [Apple 芯片版（arm64）](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-arm64.zip) |
 | 处理器为 Intel | [Intel 版（x86_64）](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-x86_64.zip) |
 
+### 首次打开提示「Apple 无法验证“猫猫光标”」
+
+当前版本使用临时签名，未经 Apple 公证。看到这个提示时，先点 **「完成」**，保留应用。
+
+1. 确认 ZIP 来自[本项目的 GitHub Releases](https://github.com/SpaceX-Vision/CatCursor/releases)。在「终端」输入 `shasum -a 256`，加一个空格，把下载的 **ZIP 文件** 拖入终端并按回车。将结果与对应版本、对应芯片的 SHA-256 逐字核对。
+2. **仅在信任来源且校验一致时**，打开苹果菜单 →「系统设置」→「隐私与安全」，向下滚动到「安全性」，找到「猫猫光标」旁的「打开」或「仍要打开」。
+3. 按提示验证身份并确认打开。按钮通常在尝试打开后约一小时内可用。如果没看到，请再次双击「应用程序」中的「猫猫光标」，再回到此处查看。
+
+如果校验值不符，或系统明确提示应用已损坏、会损害电脑，请勿继续打开。无需关闭系统安全保护。[Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
+
+### 安装与设置
+
 1. 如果已经安装旧版，请先从菜单栏退出猫猫光标。
 2. 解压后把「猫猫光标.app」拖到「应用程序」，双击打开。
 3. 界面默认使用简体中文。在菜单栏猫咪图标 →「设置…」→「语言 / Language」选择 English 即可切换，应用会记住选择。
@@ -44,8 +56,6 @@
 7. 「登录时启动」默认关闭，开启时 macOS 可能提示你在系统设置中批准。应用没有 Dock 图标，隐藏菜单栏图标后，再次打开「猫猫光标.app」即可调出设置，恢复图标、暂停或退出。
 
 **更新提醒**　从 v1.4.0 起，应用启动时及之后每小时检查一次新版本。发现新版时，点击「前往 GitHub 下载」打开对应发布页，按上表下载适合这台 Mac 的压缩包，退出旧版后替换应用。点击「稍后提醒」会在一小时后再次检查。
-
-发布包使用临时签名，未经 Apple 公证。若 macOS 阻止打开，请先核对发布页的 SHA-256，或从源码构建。可在终端运行 `shasum -a 256`，在命令后加空格并拖入压缩包，再按回车。
 
 ## Windows 项目推荐
 

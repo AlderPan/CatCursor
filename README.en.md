@@ -35,6 +35,18 @@ CatCursor supports **macOS 14 or later** on Apple silicon and Intel Macs. Open t
 | Apple M-series chip | [Apple silicon (arm64)](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-arm64.zip) |
 | Intel processor | [Intel (x86_64)](https://github.com/SpaceX-Vision/CatCursor/releases/latest/download/CatCursor-macOS-x86_64.zip) |
 
+### If Apple cannot verify CatCursor on first launch
+
+This release is ad hoc signed and has not been notarized by Apple. Click **Done** to dismiss the warning and keep the app.
+
+1. Confirm the ZIP came from [this project's GitHub Releases](https://github.com/SpaceX-Vision/CatCursor/releases). In Terminal, type `shasum -a 256`, add a space, drag in the downloaded **ZIP file**, and press Return. Compare the entire hash with the SHA-256 listed for your version and processor.
+2. **Only if you trust the source and the hashes match**, go to Apple menu → **System Settings → Privacy & Security**. Scroll to **Security** and click **Open** or **Open Anyway** next to **猫猫光标**.
+3. Authenticate if prompted and confirm. The button is usually available for about an hour after a launch attempt. If it is missing, try opening **猫猫光标.app** from Applications again, then return to Privacy & Security.
+
+Stop if the hashes differ or macOS says the app is damaged or will harm your computer. Leave system security protections enabled. [Apple’s instructions](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
+
+### Install and configure
+
 1. Quit any previous version from the menu bar.
 2. Unzip the download, drag **猫猫光标.app** to Applications, and open it.
 3. **Switch to English** by clicking the cat in the menu bar, opening **设置…** (Settings), and choosing **English** under **语言 / Language**. The default is Simplified Chinese. Your choice is saved.
@@ -44,8 +56,6 @@ CatCursor supports **macOS 14 or later** on Apple silicon and Intel Macs. Open t
 7. **Open at Login** is off by default. macOS may ask you to approve it in System Settings. CatCursor has no Dock icon. If you hide the menu bar icon, reopen the app to access settings, pause, or quit.
 
 **Updates** · Starting with v1.4.0, CatCursor checks for a stable release at launch and hourly while running. Choose **View Release on GitHub** to download the correct ZIP, quit the old version, and replace the app. **Remind Me Later** checks again in one hour.
-
-The app is ad hoc signed and has not been notarized by Apple. If macOS blocks it, compare the SHA-256 hash with the release page or build from source. To calculate the hash, type `shasum -a 256` in Terminal, add a space, drag the ZIP into the window, and press Return.
 
 ## Windows community projects
 
