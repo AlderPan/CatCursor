@@ -101,16 +101,20 @@ final class OutputVolume {
 
 struct Pet {
   let key: String
-  let title: String
+  let chinese, english: String
+  var title: String { localized(chinese, english) }
   let up: String
   let count: Int
   let down: String
   let happy: String
 
-  init(_ key: String, _ title: String, _ up: String, _ count: Int, _ down: String, _ happy: String)
-  {
+  init(
+    _ key: String, _ chinese: String, _ english: String, _ up: String, _ count: Int, _ down: String,
+    _ happy: String
+  ) {
     self.key = key
-    self.title = title
+    self.chinese = chinese
+    self.english = english
     self.up = up
     self.count = count
     self.down = down
@@ -118,14 +122,14 @@ struct Pet {
   }
 
   static let all = [
-    Pet("black", "黑猫", "meow", 4, "mew", "purr"),
-    Pet("orange", "橘猫", "meow", 4, "mew", "purr"),
-    Pet("dog", "棕色小狗", "bark", 4, "boof", "pant"),
-    Pet("pug", "巴哥犬", "arf", 3, "boof", "pant"),
-    Pet("dachshund", "腊肠犬", "ruff", 3, "boof", "pant"),
-    Pet("golden", "金毛", "wuf", 3, "boof", "pant"),
-    Pet("hamster", "金丝熊", "squeak", 4, "peep", "nibble"),
-    Pet("rabbit", "灰兔", "thump", 3, "thumplow", "munch"),
+    Pet("black", "黑猫", "Black Cat", "meow", 4, "mew", "purr"),
+    Pet("orange", "橘猫", "Orange Cat", "meow", 4, "mew", "purr"),
+    Pet("dog", "棕色小狗", "Brown Dog", "bark", 4, "boof", "pant"),
+    Pet("pug", "巴哥犬", "Pug", "arf", 3, "boof", "pant"),
+    Pet("dachshund", "腊肠犬", "Dachshund", "ruff", 3, "boof", "pant"),
+    Pet("golden", "金毛", "Golden Retriever", "wuf", 3, "boof", "pant"),
+    Pet("hamster", "金丝熊", "Golden Hamster", "squeak", 4, "peep", "nibble"),
+    Pet("rabbit", "灰兔", "Gray Rabbit", "thump", 3, "thumplow", "munch"),
   ]
 }
 

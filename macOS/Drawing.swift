@@ -14,7 +14,7 @@ final class Motion {
       guard let url = Bundle.main.url(forResource: name, withExtension: "js"),
         let source = try? String(contentsOf: url, encoding: .utf8)
       else {
-        error = "缺少资源 " + name
+        error = localized("缺少资源 ", "Missing resource ") + name
         return
       }
       vm.evaluateScript(source)
@@ -35,7 +35,10 @@ final class Motion {
       let bytes = JSObjectGetTypedArrayBytesPtr(vm.jsGlobalContextRef, ref, nil)
     else {
       throw NSError(
-        domain: "Motion", code: 1, userInfo: [NSLocalizedDescriptionKey: error ?? "动画数据无效"])
+        domain: "Motion", code: 1,
+        userInfo: [
+          NSLocalizedDescriptionKey: error ?? localized("动画数据无效", "Invalid animation data")
+        ])
     }
     let start = bytes.assumingMemoryBound(to: Double.self)
     guard start[0] >= 5 && start[0] <= Double(capacity) else {

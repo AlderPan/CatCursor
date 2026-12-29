@@ -127,6 +127,14 @@ enum Pointer: String, CaseIterable {
   case laser = "激光红点"
   case system = "系统指针"
   case both = "系统指针和红点"
+
+  var title: String {
+    switch self {
+    case .laser: localized(rawValue, "Laser Dot")
+    case .system: localized(rawValue, "System Pointer")
+    case .both: localized(rawValue, "System Pointer and Laser Dot")
+    }
+  }
 }
 
 final class App: NSObject, NSApplicationDelegate {
@@ -151,7 +159,8 @@ final class App: NSObject, NSApplicationDelegate {
   var screen: NSRect?
   var monitors = [Any]()
   var clock: CADisplayLink?
-  var sleepTimer: Timer?, sessionTimer: Timer?
+  var sleepTimer: Timer?, sessionTimer: Timer?, updateTimer: Timer?
+  var checkingUpdate = false
   var settings: NSWindow?
   var lastFrame = 0.0, statsStart = 0.0, worst = 0.0
   var frames = 0
@@ -180,7 +189,7 @@ final class App: NSObject, NSApplicationDelegate {
       "pointer": defaults.bool(forKey: "keepPointer")
         ? Pointer.both.rawValue : Pointer.laser.rawValue,
     ])
-    status.button?.image = NSImage(systemSymbolName: "cat.fill", accessibilityDescription: "猫猫光标")
+    updateLanguage()
     dot.contentView = Laser(frame: dot.contentView!.bounds)
     panel.contentView = body
     ball.contentView = wool
@@ -222,6 +231,7 @@ final class App: NSObject, NSApplicationDelegate {
     clock = panel.displayLink(target: self, selector: #selector(refresh(_:)))
     clock?.add(to: .main, forMode: .common)
     apply()
+    if !testing { scheduleUpdates() }
     if !status.isVisible && !testing && !openedAtLogin { openSettings() }
     if args.contains("--self-test") {
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.selfTest() }
@@ -252,6 +262,7 @@ final class App: NSObject, NSApplicationDelegate {
     paused = true
     NotificationCenter.default.removeObserver(self)
     sessionTimer?.invalidate()
+    updateTimer?.invalidate()
     clock?.invalidate()
     volume.stop()
     monitors.forEach(NSEvent.removeMonitor)
@@ -272,7 +283,7 @@ final class App: NSObject, NSApplicationDelegate {
       if before != remote.active { menu() }
     }
     visibilityChanged()
-    if sleeping && NSEvent.mouseLocation != lastPosition { mouseActivity() }
+    if !testing && sleeping && NSEvent.mouseLocation != lastPosition { mouseActivity() }
   }
 
   // Hide the real arrow only while the replacement itself is visible.
@@ -418,7 +429,7 @@ final class App: NSObject, NSApplicationDelegate {
     testPoint: NSPoint? = nil, testLeft: Bool? = nil
   ) {
     guard !paused else { return }
-    let p = testPoint ?? NSEvent.mouseLocation
+    let p = testPoint ?? (testing ? NSPoint(x: 450, y: 400) : NSEvent.mouseLocation)
     guard
       let frame = NSScreen.screens.first(where: { $0.frame.contains(p) })?.frame ?? screen
         ?? NSScreen.main?.frame
@@ -434,7 +445,7 @@ final class App: NSObject, NSApplicationDelegate {
       turning = false
     }
     let wasDragging = dragging
-    if testLeft ?? (NSEvent.pressedMouseButtons & 1 != 0) {
+    if testLeft ?? (!testing && NSEvent.pressedMouseButtons & 1 != 0) {
       if let start = pressOrigin {
         if hypot(p.x - start.x, p.y - start.y) >= 3 { dragging = true }
       } else {
@@ -496,7 +507,8 @@ final class App: NSObject, NSApplicationDelegate {
     previousTick = t
     if t - statsStart >= 3 {
       let report = String(
-        format: "%.1f FPS · 最长帧间隔 %.1f ms", Double(frames) / (t - statsStart), worst * 1000)
+        format: localized("%.1f FPS · 最长帧间隔 %.1f ms", "%.1f FPS · Longest frame %.1f ms"),
+        Double(frames) / (t - statsStart), worst * 1000)
       status.button?.toolTip = report
       if args.contains("--benchmark-drag") || args.contains("--benchmark") {
         print(report)

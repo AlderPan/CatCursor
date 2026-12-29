@@ -5,6 +5,23 @@ import SwiftUI
 extension App {
   func selfTest() {
     clock?.isPaused = true
+    guard updateTimer == nil, !checkingUpdate else { exit(1) }
+    let next = Release(tag_name: "v1.10.0", draft: false, prerelease: false)
+    guard
+      next.newerURL(than: "1.9.9")?.absoluteString
+        == "https://github.com/SpaceX-Vision/CatCursor/releases/tag/v1.10.0",
+      next.newerURL(than: "1.10.0") == nil, next.newerURL(than: "2.0.0") == nil,
+      Release(tag_name: "v2.0.0", draft: true, prerelease: false).newerURL(than: "1.0.0") == nil,
+      Release(tag_name: "v2.0.0", draft: false, prerelease: true).newerURL(than: "1.0.0") == nil,
+      Release(tag_name: "v2.0.0/other", draft: false, prerelease: false).newerURL(than: "1.0.0")
+        == nil
+    else { exit(1) }
+    let english = defaults.string(forKey: "language") == "en"
+    guard status.menu?.items.first?.title == (english ? "Settings…" : "设置…"),
+      Pet.all[0].title == (english ? "Black Cat" : "黑猫"),
+      Pointer.laser.title == (english ? "Laser Dot" : "激光红点")
+    else { exit(1) }
+    print("menu and update checks OK", english ? "en" : "zh-Hans")
     let model = Preferences(app: self, paused: false, login: SMAppService.mainApp.status)
     let host = NSHostingView(rootView: model)
     host.frame = CGRect(origin: .zero, size: host.fittingSize)
@@ -26,6 +43,8 @@ extension App {
         var didTurn = false
         var didDrag = false
         for i in 0..<315 {
+          // Keep AppKit responsive during long translated runs on Rosetta.
+          if i % 20 == 0 { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.002)) }
           let x = i < 34 ? 400 + 20 * sin(Double(i) * .pi / 6) : 400
           let command = [100: "up", 115: "down", 130: "drag", 145: "drop"][i] ?? ""
           let (a, b) = try motion.next([
@@ -87,7 +106,9 @@ extension App {
         exit(1)
       }
       if !sleeping {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { check() }
+        // AppKit suspends the display link for occluded windows during headless tests.
+        if !panel.occlusionState.contains(.visible) { drawFrame() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) { check() }
         return
       }
       let baseline = frames
