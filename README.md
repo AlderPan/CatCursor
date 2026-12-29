@@ -73,25 +73,10 @@
 
 ## Windows 项目推荐
 
-<table>
-  <thead>
-    <tr><th>作者</th><th>仓库链接</th><th>特色</th><th width="260">预览</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="https://github.com/libook">@libook</a></td>
-      <td><a href="https://github.com/libook/CatCursor-Windows">CatCursor-Windows</a></td>
-      <td>支持 Windows 10（2004 及以上）和 Windows 11，均为 x64。提供六款动态皮肤，激光指针随操作切换形状，触摸板双指滚动可让猫咪翻滚，静止后自动休眠。</td>
-      <td align="center" width="260">—</td>
-    </tr>
-    <tr>
-      <td><a href="https://github.com/ICLiuLi">@ICLiuLi</a></td>
-      <td><a href="https://github.com/ICLiuLi/CatCursor4Win">Meowse · 猫猫光标</a></td>
-      <td>支持 Windows 10（2004 及以上）和 Windows 11（x64）。高性能模式最高 120 FPS。普通模式最高 60 FPS，会按猫咪的休息动作降低刷新频率。精简版有黑猫和橘猫，完整版另有银渐层、三花德文和蓝灰英长，各有专属休息动作。</td>
-      <td align="center" width="260"><a href="Assets/windows-projects/meowse-cats.png"><img src="Assets/windows-projects/meowse-cats.png" width="240" alt="Meowse 完整版五只猫的合照"><br>Meowse&nbsp;·&nbsp;700×146</a></td>
-    </tr>
-  </tbody>
-</table>
+| 作者 | 仓库链接 | 特色 |
+| --- | --- | --- |
+| [@libook](https://github.com/libook) | [CatCursor-Windows](https://github.com/libook/CatCursor-Windows) | 支持 Windows 10（2004 及以上）和 Windows 11，均为 x64。提供六款动态皮肤，激光指针随操作切换形状，触摸板双指滚动可让猫咪翻滚，静止后自动休眠。 |
+| [@ICLiuLi](https://github.com/ICLiuLi) | [Meowse · 猫猫光标](https://github.com/ICLiuLi/CatCursor4Win) | 支持 Windows 10（2004 及以上）和 Windows 11（x64）。高性能模式最高 120 FPS。普通模式最高 60 FPS，会按猫咪的休息动作降低刷新频率。精简版有黑猫和橘猫，完整版另有银渐层、三花德文和蓝灰英长，各有专属休息动作。 |
 
 本仓库只维护和发布 macOS 版。欢迎开发者独立打造更好用的 Windows 动物光标，并通过[修改 README 的 PR](https://github.com/SpaceX-Vision/CatCursor/edit/main/README.md) 在这里分享自己的项目。
 
