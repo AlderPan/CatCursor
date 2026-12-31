@@ -103,7 +103,7 @@ Running UU Remote in the background alone does not trigger this behavior. Move t
 | Raise or lower the output volume | Your pet reacts with different animations and sounds. Turn off Animal Sounds to keep only the animation. Some external devices do not support system volume control. |
 | Hover over the menu bar icon | See recent FPS and the longest frame interval. |
 
-For precise text selection or resizing, pause from the menu. Choose **Resume CatCursor** to continue. Quitting also restores the system pointer.
+For precise text selection or resizing, pause from the menu. Choose **Resume CatCursor** to continue. Quitting also restores the system pointer. Opening Notification Center temporarily hides the laser dot and restores the system pointer; closing it restores the previous pointer mode.
 
 ## How it works
 
@@ -137,6 +137,10 @@ zsh build.sh --keep-app
 ```
 
 ## Changelog
+
+### v1.4.4 · Restore the system pointer in Notification Center
+
+- Fixed missing Close and other hover buttons on notifications while using Laser Dot. Opening Notification Center temporarily hides the laser dot and restores the system pointer; closing it restores the previous pointer mode. Thanks to [@paaboo2013](https://github.com/paaboo2013) for reporting [#31](https://github.com/SpaceX-Vision/CatCursor/issues/31).
 
 ### v1.4.3 · Fixed flicker and duplicate pets at display edges
 

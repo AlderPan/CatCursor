@@ -94,6 +94,34 @@ struct RemoteInput {
   }
 }
 
+// Notification Center keeps a full-screen host window. It is off screen while
+// the panel is closed, and desktop widgets stay at a lower level, so neither
+// should restore the system pointer.
+func notificationCenterOpen(
+  windows: [[String: Any]], screens: [NSRect] = NSScreen.screens.map(\.frame)
+) -> Bool {
+  windows.contains { window in
+    let owner = window[kCGWindowOwnerName as String] as? String ?? ""
+    let name = window[kCGWindowName as String] as? String ?? ""
+    let owners: Set<String> = ["通知中心", "Notification Center", "NotificationCenter"]
+    guard owners.contains(owner) || name == "Notification Center" || name == "通知中心" else {
+      return false
+    }
+    guard let layer = window[kCGWindowLayer as String] as? Int, layer == 23,
+      let bounds = window[kCGWindowBounds as String] as? [String: CGFloat],
+      let width = bounds["Width"], let height = bounds["Height"]
+    else { return false }
+    return screens.contains { width >= $0.width - 1 && height >= $0.height - 1 }
+  }
+}
+
+func notificationCenterOpen() -> Bool {
+  guard
+    let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], 0) as? [[String: Any]]
+  else { return false }
+  return notificationCenterOpen(windows: windows)
+}
+
 func overlay(_ rect: NSRect, level: Int) -> NSPanel {
   let panel = NSPanel(
     contentRect: rect, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
@@ -153,7 +181,7 @@ final class App: NSObject, NSApplicationDelegate {
     unsafeBitCast($0, to: (@convention(c) () -> Bool).self)
   }
   var hidden = false, paused = false, sleeping = false, turning = false
-  var dragging = false, blocked = false
+  var dragging = false, blocked = false, noticeOpen = false
   var pressOrigin: NSPoint?
   var desktopFrame: NSRect?
   var monitors = [Any]()
@@ -172,7 +200,9 @@ final class App: NSObject, NSApplicationDelegate {
   var pet: Pet { Pet.all.first { $0.key == defaults.string(forKey: "coat") } ?? Pet.all[0] }
   var pointer: Pointer { Pointer(rawValue: defaults.string(forKey: "pointer") ?? "") ?? .laser }
   var lowPower: Bool { defaults.bool(forKey: "lowPower") || args.contains("--low-power") }
-  var keepPointer: Bool { pointer != .laser || remote.active || remote.awaitingInput || blocked }
+  var keepPointer: Bool {
+    pointer != .laser || remote.active || remote.awaitingInput || blocked || noticeOpen
+  }
   var soundEnabled: Bool { defaults.bool(forKey: "sounds") && !testing }
   let args = CommandLine.arguments
   var testing: Bool {
@@ -275,8 +305,21 @@ final class App: NSObject, NSApplicationDelegate {
       }
       if before != remote.active { menu() }
     }
+    checkNotice()
     visibilityChanged()
     if !testing && sleeping && NSEvent.mouseLocation != lastPosition { mouseActivity() }
+  }
+
+  func checkNotice() {
+    let open = notificationCenterOpen()
+    guard open != noticeOpen else { return }
+    noticeOpen = open
+    if noticeOpen {
+      if pointer != .system, dot.isVisible { dot.orderOut(nil) }
+    } else if !paused, !testing {
+      drawFrame()
+    }
+    visibilityChanged()
   }
 
   // Hide the real arrow only while the replacement itself is visible.
@@ -339,6 +382,7 @@ final class App: NSObject, NSApplicationDelegate {
     if !paused {
       wake()
       drawFrame()
+      checkNotice()
     }
     menu()
   }
@@ -363,6 +407,7 @@ final class App: NSObject, NSApplicationDelegate {
     turning = false
     dragging = false
     pressOrigin = nil
+    noticeOpen = false
     overlays.forEach { $0.hide() }
     dot.orderOut(nil)
     motion.reset()
@@ -375,6 +420,7 @@ final class App: NSObject, NSApplicationDelegate {
     let before = remote.active
     remote.inspect(e)
     if before != remote.active { menu() }
+    checkNotice()
     if keepPointer { releaseCursor() }
     mouseActivity()
     switch e.type {
@@ -492,7 +538,7 @@ final class App: NSObject, NSApplicationDelegate {
       dragging = false
       pressOrigin = nil
     }
-    if dragging || pointer == .system {
+    if dragging || pointer == .system || noticeOpen {
       if dot.isVisible { dot.orderOut(nil) }
     } else {
       moveDot(p)

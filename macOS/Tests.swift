@@ -26,6 +26,24 @@ extension App {
       Pointer.laser.title == (english ? "Laser Dot" : "激光红点")
     else { exit(1) }
     print("menu and update checks OK", english ? "en" : "zh-Hans")
+    let screen = NSRect(x: 0, y: 0, width: 1920, height: 1080)
+    let noticeHost: [String: Any] = [
+      kCGWindowOwnerName as String: "通知中心",
+      kCGWindowName as String: "Notification Center",
+      kCGWindowLayer as String: 23,
+      kCGWindowBounds as String: ["X": 0, "Y": 0, "Width": 1920, "Height": 1080] as [String: CGFloat],
+    ]
+    let widget: [String: Any] = [
+      kCGWindowOwnerName as String: "通知中心",
+      kCGWindowName as String: "天气预报",
+      kCGWindowLayer as String: -2_147_483_601,
+      kCGWindowBounds as String: ["X": 1522, "Y": 38, "Width": 360, "Height": 180] as [String: CGFloat],
+    ]
+    guard notificationCenterOpen(windows: [noticeHost], screens: [screen]),
+      !notificationCenterOpen(windows: [widget], screens: [screen]),
+      !notificationCenterOpen(windows: [], screens: [screen])
+    else { exit(1) }
+    print("notification center detection OK")
     let model = Preferences(app: self, paused: false, login: SMAppService.mainApp.status)
     let host = NSHostingView(rootView: model)
     host.frame = CGRect(origin: .zero, size: host.fittingSize)
