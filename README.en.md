@@ -75,7 +75,7 @@ Stop if the hashes differ or macOS says the app is damaged or will harm your com
 
 | Author | Repository | Features |
 | --- | --- | --- |
-| [@libook](https://github.com/libook) | [CatCursor-Windows](https://github.com/libook/CatCursor-Windows) | Windows 10 version 2004 or later and Windows 11 (x64). The full ZIP package is about 3.3 MB, with native C++ rendering and no WebView2, .NET, or Node.js dependency. Real-time rendering uses about 32% of one core at 60 FPS with ~35 MiB private memory; local-baked low-CPU mode uses about 11% of one core at 59 FPS with ~31 MiB; deep sleep drops to about 1.3% of one core and 16 MiB. Fifteen animated skins and three frame-rate limits: Auto (up to 120 FPS), 60 FPS, and 30 FPS. |
+| [@libook](https://github.com/libook) | [CatCursor-Windows](https://github.com/libook/CatCursor-Windows) | Windows 10 version 2004 or later and Windows 11 (x64). Fifteen animated skins, including several cats, dogs, a hamster, and a rabbit. Adaptive laser pointer shapes, two-finger scrolling to roll, and automatic sleep. Optional local frame baking can reduce load, with Auto (up to 120 FPS), 60 FPS, and 30 FPS frame-rate limits. |
 | [@ICLiuLi](https://github.com/ICLiuLi) | [Meowse · CatCursor](https://github.com/ICLiuLi/CatCursor4Win) | Windows 10 version 2004 or later and Windows 11 (x64). Standard mode runs at up to 60 FPS and slows down at rest. High-performance mode supports up to 120 FPS. The base edition includes black and orange cats. The full edition adds three breeds with distinct resting animations. |
 
 This repository maintains and distributes the macOS app. Windows developers are welcome to [submit a README pull request](https://github.com/SpaceX-Vision/CatCursor/edit/main/README.md) to share their own projects.
